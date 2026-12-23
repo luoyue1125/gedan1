@@ -3,12 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>我的专属歌单</title>
+    <title>怜的专属歌单</title>
     <style>
-        /* ================= 基础样式（一般不用改） ================= */
         :root {
-            --primary-color: #6366f1; /* 主题强调色（靛蓝） */
-            --bg-overlay: rgba(255, 255, 255, 0.85); /* 卡片背景透明度 */
+            --primary-color: #6366f1;
+            --bg-overlay: rgba(255, 255, 255, 0.85);
             --text-main: #1f2937;
             --text-sub: #6b7280;
         }
@@ -32,7 +31,6 @@
             box-shadow: 0 8px 30px rgba(0,0,0,0.06);
             border: 1px solid rgba(255,255,255,0.6);
         }
-        /* 头部信息 */
         .header { text-align: center; }
         .avatar { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 12px; }
         .title { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
@@ -40,7 +38,6 @@
         .stats { display: flex; justify-content: center; gap: 32px; border-top: 1px solid rgba(0,0,0,0.06); padding-top: 16px; }
         .stat-num { font-size: 20px; font-weight: 700; color: var(--primary-color); }
         .stat-label { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
-        /* 随机点歌机 */
         .random-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
         .random-info { flex: 1; min-width: 200px; }
         .random-tag { font-size: 11px; background: var(--primary-color); color: #fff; padding: 2px 8px; border-radius: 10px; display: inline-block; margin-bottom: 4px; }
@@ -50,7 +47,6 @@
             border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s;
         }
         .btn-random:hover { opacity: 0.9; transform: scale(1.02); }
-        /* 搜索与筛选 */
         .search-input {
             width: 100%; padding: 12px 16px; border-radius: 12px; border: 1px solid #e5e7eb;
             font-size: 15px; outline: none; background: rgba(255,255,255,0.9); margin-bottom: 14px;
@@ -64,7 +60,6 @@
             cursor: pointer; transition: 0.2s; user-select: none;
         }
         .tag.active { background: var(--primary-color); color: #fff; }
-        /* 歌曲列表 */
         .song-item {
             display: flex; justify-content: space-between; align-items: center;
             padding: 14px 12px; border-bottom: 1px solid rgba(0,0,0,0.05); cursor: pointer; border-radius: 10px; transition: 0.15s;
@@ -85,7 +80,6 @@
 <body>
 
 <div class="container">
-    <!-- 头部卡片 -->
     <div class="card header">
         <img id="ui-avatar" class="avatar" src="" alt="头像">
         <div id="ui-title" class="title"></div>
@@ -97,7 +91,6 @@
         </div>
     </div>
 
-    <!-- 随机点歌机 -->
     <div class="card random-box">
         <div class="random-info">
             <span class="random-tag">Now Playing · 自带点歌机</span>
@@ -106,7 +99,6 @@
         <button class="btn-random" onclick="pickRandomSong()">🎲 随机抽一首</button>
     </div>
 
-    <!-- 搜索与筛选 -->
     <div class="card">
         <input type="text" id="search-box" class="search-input" placeholder="🔍 搜索歌名、歌手或曲风..." oninput="renderSongs()">
         <div class="filter-group">
@@ -119,7 +111,6 @@
         </div>
     </div>
 
-    <!-- 歌曲列表 -->
     <div class="card" id="song-list"></div>
 </div>
 
@@ -127,26 +118,17 @@
 
 <script>
     // =========================================================================
-    // 👇👇👇 【手动修改区】你只需要改下面这些内容即可，注意保留英文引号和逗号 👇👇👇
+    // 👇👇👇 【手动修改区】你只需要改下面这些内容即可 👇👇👇
     // =========================================================================
 
     const CONFIG = {
-        // 1. 网页标题与签名
         title: "怜的专属歌单",
         bio: "之后要改1",
-        
-        // 2. 头像图片链接（可放网络图片URL，或同文件夹下的图片名如 "avatar.jpg"）
-        avatarUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS9_oAu-FKGiv8nUg9F1wSuE_Y2LbF4SuXNL9naDe7gVA&s",
-        
-        // 3. 网页背景图链接（如果不想用图片，留空 "" 就会显示默认渐变色）
-        backgroundUrl: "https://haowallpaper.com/link/common/file/previewFileImg/17893957176118656",
-        
-        // 4. 主题颜色（十六进制颜色代码，比如粉色 #ec4899，蓝色 #3b82f6，紫色 #8b5cf6）
+        avatarUrl: "avatar.jpg",
+        backgroundUrl: "bg.jpg",
         themeColor: "#6366f1"
     };
 
-    // 5. 你的歌单列表（按格式往下复制粘贴添加即可）
-    // 格式：{ name: "歌名", artist: "歌手", genre: "曲风" },
     const SONGS = [
         { name: "晴天", artist: "周杰伦", genre: "流行" },
         { name: "七里香", artist: "周杰伦", genre: "流行" },
@@ -163,7 +145,7 @@
     ];
 
     // =========================================================================
-    // 👆👆👆 【修改区结束】下面的代码不用动 👆👆👆
+    // 👆👆👆 【修改区结束】下面的代码千万不要改动 👆👆👆
     // =========================================================================
 
     let selectedGenre = "全部";
@@ -213,17 +195,26 @@
     function renderSongs() {
         const keyword = document.getElementById("search-box").value.trim().toLowerCase();
         const list = document.getElementById("song-list");
-const filtered = SONGS.filter(s => {
-const matchGenre = selectedGenre === "全部" || s.genre === selectedGenre;
-const matchArtist = selectedArtist === "全部" || s.artist === selectedArtist;
-const matchKey = !keyword || s.name.toLowerCase().includes(keyword) || s.artist.toLowerCase().includes(keyword) || s.genre.toLowerCase().includes(keyword);
-return matchGenre && matchArtist && matchKey;
-});
-if (filtered.length === 0) {
-list.innerHTML = <div style="text-align:center;color:#9ca3af;padding:20px;">没有找到匹配的歌曲哦~</div>;
-return;
-}
-list.innerHTML = filtered.map(s => <div class="song-item" onclick="copySong('${s.name}')"> <div> <div class="song-name">${s.name}</div> <div class="song-artist">${s.artist}</div> </div> <span class="song-genre">${s.genre}</span> </div>).join("");
+        const filtered = SONGS.filter(s => {
+            const matchGenre = selectedGenre === "全部" || s.genre === selectedGenre;
+            const matchArtist = selectedArtist === "全部" || s.artist === selectedArtist;
+            const matchKey = !keyword || s.name.toLowerCase().includes(keyword) || s.artist.toLowerCase().includes(keyword) || s.genre.toLowerCase().includes(keyword);
+            return matchGenre && matchArtist && matchKey;
+        });
+
+        if (filtered.length === 0) {
+            list.innerHTML = `<div style="text-align:center;color:#9ca3af;padding:20px;">没有找到匹配的歌曲哦~</div>`;
+            return;
+        }
+
+        list.innerHTML = filtered.map(s => `
+            <div class="song-item" onclick="copySong('${s.name}')">
+${s.name}
+${s.artist}
+
+${s.genre}
+
+`).join("");
 }
 function pickRandomSong() {
 const random = SONGS[Math.floor(Math.random() * SONGS.length)];
