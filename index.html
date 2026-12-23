@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的专属歌单</title>
+    <style>
+        /* ================= 基础样式（一般不用改） ================= */
+        :root {
+            --primary-color: #6366f1; /* 主题强调色（靛蓝） */
+            --bg-overlay: rgba(255, 255, 255, 0.85); /* 卡片背景透明度 */
+            --text-main: #1f2937;
+            --text-sub: #6b7280;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+        body {
+            min-height: 100vh;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--text-main);
+            padding: 20px 15px 60px;
+        }
+        .container { max-width: 760px; margin: 0 auto; }
+        .card {
+            background: var(--bg-overlay);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 18px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+        /* 头部信息 */
+        .header { text-align: center; }
+        .avatar { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 12px; }
+        .title { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+        .bio { font-size: 14px; color: var(--text-sub); margin-bottom: 18px; }
+        .stats { display: flex; justify-content: center; gap: 32px; border-top: 1px solid rgba(0,0,0,0.06); padding-top: 16px; }
+        .stat-num { font-size: 20px; font-weight: 700; color: var(--primary-color); }
+        .stat-label { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+        /* 随机点歌机 */
+        .random-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+        .random-info { flex: 1; min-width: 200px; }
+        .random-tag { font-size: 11px; background: var(--primary-color); color: #fff; padding: 2px 8px; border-radius: 10px; display: inline-block; margin-bottom: 4px; }
+        .random-song { font-size: 16px; font-weight: 600; color: var(--text-main); }
+        .btn-random {
+            background: var(--primary-color); color: #fff; border: none; padding: 10px 18px;
+            border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s;
+        }
+        .btn-random:hover { opacity: 0.9; transform: scale(1.02); }
+        /* 搜索与筛选 */
+        .search-input {
+            width: 100%; padding: 12px 16px; border-radius: 12px; border: 1px solid #e5e7eb;
+            font-size: 15px; outline: none; background: rgba(255,255,255,0.9); margin-bottom: 14px;
+        }
+        .search-input:focus { border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(99,102,241,0.15); }
+        .filter-group { margin-bottom: 10px; }
+        .filter-title { font-size: 12px; color: var(--text-sub); margin-bottom: 6px; font-weight: 600; }
+        .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+        .tag {
+            font-size: 12px; padding: 5px 12px; border-radius: 15px; background: rgba(0,0,0,0.05);
+            cursor: pointer; transition: 0.2s; user-select: none;
+        }
+        .tag.active { background: var(--primary-color); color: #fff; }
+        /* 歌曲列表 */
+        .song-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 14px 12px; border-bottom: 1px solid rgba(0,0,0,0.05); cursor: pointer; border-radius: 10px; transition: 0.15s;
+        }
+        .song-item:hover { background: rgba(99,102,241,0.06); }
+        .song-item:last-child { border-bottom: none; }
+        .song-name { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+        .song-artist { font-size: 13px; color: var(--text-sub); }
+        .song-genre { font-size: 12px; color: var(--primary-color); background: rgba(99,102,241,0.1); padding: 3px 10px; border-radius: 8px; }
+        .toast {
+            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+            background: rgba(0,0,0,0.8); color: #fff; padding: 8px 18px; border-radius: 20px;
+            font-size: 13px; opacity: 0; pointer-events: none; transition: 0.3s; z-index: 999;
+        }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 头部卡片 -->
+    <div class="card header">
+        <img id="ui-avatar" class="avatar" src="" alt="头像">
+        <div id="ui-title" class="title"></div>
+        <div id="ui-bio" class="bio"></div>
+        <div class="stats">
+            <div><div id="stat-songs" class="stat-num">0</div><div class="stat-label">首歌曲</div></div>
+            <div><div id="stat-genres" class="stat-num">0</div><div class="stat-label">种曲风</div></div>
+            <div><div id="stat-artists" class="stat-num">0</div><div class="stat-label">位歌手</div></div>
+        </div>
+    </div>
+
+    <!-- 随机点歌机 -->
+    <div class="card random-box">
+        <div class="random-info">
+            <span class="random-tag">Now Playing · 自带点歌机</span>
+            <div id="random-result" class="random-song">点击右侧按钮，随机抽取一首</div>
+        </div>
+        <button class="btn-random" onclick="pickRandomSong()">🎲 随机抽一首</button>
+    </div>
+
+    <!-- 搜索与筛选 -->
+    <div class="card">
+        <input type="text" id="search-box" class="search-input" placeholder="🔍 搜索歌名、歌手或曲风..." oninput="renderSongs()">
+        <div class="filter-group">
+            <div class="filter-title">曲风筛选</div>
+            <div id="genre-tags" class="tags"></div>
+        </div>
+        <div class="filter-group" style="margin-bottom:0;">
+            <div class="filter-title">歌手筛选</div>
+            <div id="artist-tags" class="tags"></div>
+        </div>
+    </div>
+
+    <!-- 歌曲列表 -->
+    <div class="card" id="song-list"></div>
+</div>
+
+<div id="toast" class="toast">已复制歌名，快去点歌吧！</div>
+
+<script>
+    // =========================================================================
+    // 👇👇👇 【手动修改区】你只需要改下面这些内容即可，注意保留英文引号和逗号 👇👇👇
+    // =========================================================================
+
+    const CONFIG = {
+        // 1. 网页标题与签名
+        title: "怜的专属歌单",
+        bio: "之后要改1",
+        
+        // 2. 头像图片链接（可放网络图片URL，或同文件夹下的图片名如 "avatar.jpg"）
+        avatarUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS9_oAu-FKGiv8nUg9F1wSuE_Y2LbF4SuXNL9naDe7gVA&s",
+        
+        // 3. 网页背景图链接（如果不想用图片，留空 "" 就会显示默认渐变色）
+        backgroundUrl: "https://haowallpaper.com/link/common/file/previewFileImg/17893957176118656",
+        
+        // 4. 主题颜色（十六进制颜色代码，比如粉色 #ec4899，蓝色 #3b82f6，紫色 #8b5cf6）
+        themeColor: "#6366f1"
+    };
+
+    // 5. 你的歌单列表（按格式往下复制粘贴添加即可）
+    // 格式：{ name: "歌名", artist: "歌手", genre: "曲风" },
+    const SONGS = [
+        { name: "晴天", artist: "周杰伦", genre: "流行" },
+        { name: "七里香", artist: "周杰伦", genre: "流行" },
+        { name: "起风了", artist: "买辣椒也用券", genre: "民谣" },
+        { name: "小半", artist: "陈粒", genre: "民谣" },
+        { name: "奇妙能力歌", artist: "陈粒", genre: "民谣" },
+        { name: "红豆", artist: "王菲", genre: "经典" },
+        { name: "匆匆那年", artist: "王菲", genre: "抒情" },
+        { name: "Lemon", artist: "米津玄师", genre: "日语" },
+        { name: "夜驱 (夜に駆ける)", artist: "YOASOBI", genre: "日语" },
+        { name: "Cruel Summer", artist: "Taylor Swift", genre: "欧美" },
+        { name: "Love Story", artist: "Taylor Swift", genre: "欧美" },
+        { name: "喜欢你", artist: "Beyond", genre: "粤语" }
+    ];
+
+    // =========================================================================
+    // 👆👆👆 【修改区结束】下面的代码不用动 👆👆👆
+    // =========================================================================
+
+    let selectedGenre = "全部";
+    let selectedArtist = "全部";
+
+    function init() {
+        document.title = CONFIG.title;
+        document.getElementById("ui-title").innerText = CONFIG.title;
+        document.getElementById("ui-bio").innerText = CONFIG.bio;
+        document.getElementById("ui-avatar").src = CONFIG.avatarUrl;
+        document.documentElement.style.setProperty('--primary-color', CONFIG.themeColor);
+
+        if (CONFIG.backgroundUrl) {
+            document.body.style.backgroundImage = `url('${CONFIG.backgroundUrl}')`;
+        } else {
+            document.body.style.background = "linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%)";
+        }
+
+        const genres = ["全部", ...new Set(SONGS.map(s => s.genre))];
+        const artists = ["全部", ...new Set(SONGS.map(s => s.artist))];
+
+        document.getElementById("stat-songs").innerText = SONGS.length;
+        document.getElementById("stat-genres").innerText = genres.length - 1;
+        document.getElementById("stat-artists").innerText = artists.length - 1;
+
+        renderTags("genre-tags", genres, (val) => { selectedGenre = val; renderSongs(); });
+        renderTags("artist-tags", artists, (val) => { selectedArtist = val; renderSongs(); });
+        renderSongs();
+    }
+
+    function renderTags(containerId, items, onClick) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = "";
+        items.forEach(item => {
+            const span = document.createElement("span");
+            span.className = "tag" + (item === "全部" ? " active" : "");
+            span.innerText = item;
+            span.onclick = () => {
+                container.querySelectorAll(".tag").forEach(t => t.classList.remove("active"));
+                span.classList.add("active");
+                onClick(item);
+            };
+            container.appendChild(span);
+        });
+    }
+
+    function renderSongs() {
+        const keyword = document.getElementById("search-box").value.trim().toLowerCase();
+        const list = document.getElementById("song-list");
+const filtered = SONGS.filter(s => {
+const matchGenre = selectedGenre === "全部" || s.genre === selectedGenre;
+const matchArtist = selectedArtist === "全部" || s.artist === selectedArtist;
+const matchKey = !keyword || s.name.toLowerCase().includes(keyword) || s.artist.toLowerCase().includes(keyword) || s.genre.toLowerCase().includes(keyword);
+return matchGenre && matchArtist && matchKey;
+});
+if (filtered.length === 0) {
+list.innerHTML = <div style="text-align:center;color:#9ca3af;padding:20px;">没有找到匹配的歌曲哦~</div>;
+return;
+}
+list.innerHTML = filtered.map(s => <div class="song-item" onclick="copySong('${s.name}')"> <div> <div class="song-name">${s.name}</div> <div class="song-artist">${s.artist}</div> </div> <span class="song-genre">${s.genre}</span> </div>).join("");
+}
+function pickRandomSong() {
+const random = SONGS[Math.floor(Math.random() * SONGS.length)];
+document.getElementById("random-result").innerText = 🎵 ${random.name} - ${random.artist};
+copySong(random.name);
+}
+function copySong(name) {
+navigator.clipboard.writeText(name).catch(() => {});
+const toast = document.getElementById("toast");
+toast.innerText = 已复制：《${name}》;
+toast.classList.add("show");
+setTimeout(() => toast.classList.remove("show"), 2000);
+}
+init();
